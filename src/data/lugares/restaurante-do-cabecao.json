@@ -7,12 +7,16 @@
     "CTG Sinuelo do Vale"
   ],
   "categoria": "sabores",
+  "tambem": [
+    "festas"
+  ],
   "tipo": "Restaurante",
   "destaque": 2,
   "resumo": "Restaurante de comida caseira junto ao CTG Sinuelo do Vale, na Área de Lazer, que também recebe jantares e eventos.",
   "descricao": [
     "Restaurante de comida caseira em ambiente rústico, segundo o Plano Municipal de Cultura (2021). Funciona junto ao CTG Sinuelo do Vale, anexo à Área de Lazer Dr. Arnaldo Favorito; a imprensa local também o chama de Bar do Cabeção.",
     "Recebe jantares e eventos: a confraternização do Karatê Catarinense, em dezembro de 2025, o lançamento de um livro, marcado para 2 de abril de 2026, e uma roda de conversa sobre a ferrovia, em outubro de 2026.",
+    "O Plano Municipal de Cultura (2021) registra que o CTG Sinuelo do Vale funciona como centro de conferências e é alugado para eventos.",
     "Não encontramos o horário de funcionamento em fonte datada. O telefone consta no Plano Municipal de Cultura (2021) e na base aberta Overture Maps."
   ],
   "municipio": "Capinzal",

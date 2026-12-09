@@ -6,22 +6,25 @@ import { categorias } from '../../data/categorias';
 import { lugares } from '../../lib/dados';
 import Base from '../../layouts/Base.astro';
 
-const grupos = categorias.map((categoria) => ({ categoria, itens: lugares.filter((l) => l.categoria === categoria.id) })).filter((g) => g.itens.length);
+// Um lugar aparece na sua categoria principal e também nas secundárias (ex.: restaurante que recebe festas).
+const grupos = categorias
+  .map((categoria) => ({ categoria, itens: lugares.filter((l) => l.categoria === categoria.id || l.tambem?.includes(categoria.id)) }))
+  .filter((g) => g.itens.length);
 const aConfirmar = lugares.filter((l) => l.situacao === 'a-confirmar').length;
 ---
-<Base titulo="Lugares" descricao={`${lugares.length} lugares para visitar, comer e se hospedar em Capinzal (SC), com endereço e fontes.`} atual="lugares">
+<Base titulo="Lugares" descricao={`${lugares.length} lugares para comer, passear, jogar, festejar e se hospedar em Capinzal (SC), com endereço, contato e fontes.`} atual="lugares">
   <div class="conteiner">
     <header class="cabeca-pagina">
       <p class="sobrelinha"><Icone nome="map-pin" tamanho={16} />Lugares</p>
-      <h1>Todos os lugares do guia</h1>
+      <h1>Tudo o que tem pra fazer em Capinzal</h1>
       <p>
-        São {lugares.length} lugares, cada um com página própria, endereço e as fontes de onde saiu cada informação.
-        Esta lista traz o mesmo conteúdo do <a href="/">mapa interativo</a>.
+        São {lugares.length} lugares, cada um com página própria, endereço, contato e de onde saiu cada informação.
+        Toque no coração pra guardar os que você quer conhecer e monte seu roteiro no <a href="/">mapa</a>.
       </p>
       <nav class="pular-secoes" aria-label="Ir para a categoria">
         {grupos.map(({ categoria, itens }) => (
           <a class:list={['chip', `cat-${categoria.id}`]} href={`#${categoria.id}`}>
-            <Icone nome={categoria.icone} tamanho={17} />{categoria.nome}<span class="chip__n">{itens.length}</span>
+            <span class="emoji" aria-hidden="true">{categoria.emoji}</span>{categoria.nome}<span class="chip__n">{itens.length}</span>
           </a>
         ))}
       </nav>
@@ -30,9 +33,20 @@ const aConfirmar = lugares.filter((l) => l.situacao === 'a-confirmar').length;
     {grupos.map(({ categoria, itens }) => (
       <section class:list={['secao', `cat-${categoria.id}`]} id={categoria.id} aria-labelledby={`t-${categoria.id}`}>
         <div class="secao__cabeca">
-          <h2 id={`t-${categoria.id}`}>{categoria.nome}</h2>
+          <h2 id={`t-${categoria.id}`}><span class="emoji" aria-hidden="true">{categoria.emoji}</span> {categoria.nome}</h2>
           <p>{categoria.descricao}</p>
         </div>
+        {categoria.id === 'hospedagem' && (
+          <div class="aviso aviso--neutro" role="note">
+            <Icone nome="house" />
+            <p>
+              Quer casa ou cabana por temporada? Os anúncios mudam toda hora, então vale olhar direto no{' '}
+              <a href="https://www.airbnb.com.br/capinzal-brazil/stays" target="_blank" rel="noopener">Airbnb</a> e no{' '}
+              <a href="https://www.booking.com/searchresults.pt-br.html?ss=Capinzal%2C+Santa+Catarina" target="_blank" rel="noopener">Booking</a>.
+              O guia lista só os que conseguimos conferir.
+            </p>
+          </div>
+        )}
         <ul class="grade-cartoes" role="list">
           {itens.map((lugar) => <CartaoLugar lugar={lugar} nota={lugar.situacao === 'a-confirmar' ? 'Funcionamento a confirmar' : undefined} />)}
         </ul>

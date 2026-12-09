@@ -64,6 +64,9 @@ const estruturado = {
       <header class="lugar__cabeca">
         <div class="lugar__selos">
           <span class="selo"><Icone nome={categoria.icone} tamanho={15} />{lugar.tipo}</span>
+          {(lugar.tambem ?? []).map((id) => (
+            <span class:list={['selo', `cat-${id}`]}><Icone nome={categoriaPorId[id].icone} tamanho={15} />{categoriaPorId[id].nome}</span>
+          ))}
           {lugar.situacao === 'a-confirmar' && <span class="selo selo--alerta"><Icone nome="triangle-alert" tamanho={15} />Funcionamento a confirmar</span>}
           {lugar.situacao === 'confirmado' && <span class="selo selo--ok"><Icone nome="badge-check" tamanho={15} />Em funcionamento ({lugar.evidencia})</span>}
           {!lugar.municipio.includes('Capinzal') && <span class="selo selo--alerta"><Icone nome="map-pin" tamanho={15} />Fica em {lugar.municipio}</span>}
@@ -73,6 +76,9 @@ const estruturado = {
         <div class="lugar__acoes nao-imprimir">
           <a class="botao" href={linkGoogleMaps(lugar)} target="_blank" rel="noopener"><Icone nome="navigation" tamanho={18} />Como chegar</a>
           <a class="botao botao--claro" href={`/?lugar=${lugar.id}`}><Icone nome="map" tamanho={18} />Ver no mapa</a>
+          <button type="button" class="botao botao--claro botao--quero" data-quero={lugar.id} aria-pressed="false">
+            <Icone nome="heart" tamanho={18} /><span data-quero-rotulo>Quero ir</span>
+          </button>
           <button type="button" class="botao botao--claro" data-compartilhar data-titulo={lugar.nome} data-texto={lugar.resumo}>
             <Icone nome="share-2" tamanho={18} /><span data-rotulo>Compartilhar</span>
           </button>

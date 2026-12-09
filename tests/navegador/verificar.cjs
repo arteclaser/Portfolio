@@ -159,6 +159,51 @@ function exigir(condicao, mensagem) {
     exigir(await p.locator('[data-vazio]').isVisible(), 'o aviso de "nenhum lugar" não apareceu');
     await p.click('[data-limpar]');
   });
+  await conferir('busca rápida: "Pádel" filtra a lista e desfaz ao tocar de novo', async () => {
+    await p.click('[data-atalho="Pádel"]');
+    await p.waitForTimeout(250);
+    const nomes = await p.locator('[data-lista] > li:not([hidden]) .cartao__nome').allInnerTexts();
+    exigir(nomes.length >= 1 && nomes.every((n) => /padel/i.test(n)), `resultado: ${nomes.join(', ')}`);
+    await p.click('[data-atalho="Pádel"]');
+    await p.waitForTimeout(250);
+    exigir((await p.locator('[data-lista] > li:not([hidden])').count()) === dados.lugares, 'a busca rápida não foi desfeita');
+    return nomes.join(', ');
+  });
+  await conferir('"Me surpreenda" sorteia um lugar e abre a ficha dele', async () => {
+    await p.click('[data-surpresa]');
+    await p.waitForSelector('.balao .balao__nome', { timeout: 15000 });
+    const nome = await p.locator('.balao__nome').innerText();
+    exigir((await p.locator('.cartao[aria-current="true"] .cartao__nome').innerText()).trim() === nome.trim(), 'o cartão selecionado não é o sorteado');
+    exigir((await p.locator('[data-torrada]').innerText()).includes(nome), 'o recado não mostra o lugar sorteado');
+    return nome;
+  });
+  await conferir('"Quero ir": o coração guarda o lugar, vira roteiro e sobrevive à recarga', async () => {
+    await p.click('[data-lista] [data-lugar="igreja-matriz"] [data-quero]');
+    await p.click('[data-lista] [data-lugar="ponte-pensil"] [data-quero]');
+    exigir((await p.locator('[data-so-quero] [data-quero-n]').innerText()) === '2', 'o contador não marcou 2');
+    await p.click('[data-so-quero]');
+    await p.waitForTimeout(300);
+    exigir((await p.locator('[data-lista] > li:not([hidden])').count()) === 2, 'o filtro não mostrou só os 2 lugares guardados');
+    const rota = await p.locator('[data-roteiro-abrir]').getAttribute('href');
+    exigir(/google\.com\/maps\/dir\/\?api=1&destination=/.test(rota) && /waypoints=/.test(rota), `link do roteiro: ${rota}`);
+    await p.reload();
+    await mapaPronto(p);
+    exigir((await p.locator('[data-so-quero] [data-quero-n]').innerText()) === '2', 'a lista não foi guardada no aparelho');
+    exigir((await p.locator('[data-lista] [data-lugar="igreja-matriz"] [data-quero]').getAttribute('aria-pressed')) === 'true', 'o coração voltou desmarcado');
+    await p.click('[data-roteiro-limpar]');
+    exigir((await p.locator('[data-so-quero] [data-quero-n]').innerText()) === '0', 'a lista não foi limpa');
+    await p.click('[data-so-quero]');
+    return rota;
+  });
+  await conferir('roteiro recebido por link (?quero=) entra na lista', async () => {
+    await p.goto(`${base}/?quero=museu-vitor-almeida,restaurante-do-cabecao,nao-existe`);
+    await mapaPronto(p);
+    exigir((await p.locator('[data-so-quero] [data-quero-n]').innerText()) === '2', 'o link não trouxe os 2 lugares válidos');
+    exigir((await p.locator('[data-lista] > li:not([hidden])').count()) === 2, 'a lista não ficou filtrada');
+    exigir(!new URL(p.url()).search, 'o endereço não foi limpo depois de ler o link');
+    await p.click('[data-roteiro-limpar]');
+    await p.click('[data-so-quero]');
+  });
   await conferir('clicar em um marcador abre a ficha com foto, resumo e links', async () => {
     await p.goto(`${base}/?lugar=igreja-matriz`);
     await mapaPronto(p);
@@ -179,8 +224,11 @@ function exigir(condicao, mensagem) {
     exigir(await p.evaluate(() => location.hash === '#conteudo'), 'o link não levou ao conteúdo');
   });
   await conferir('lista de lugares: todas as categorias e todos os cartões', async () => {
-    const n = await p.locator('.grade-cartoes > li').count();
-    exigir(n === dados.lugares, `esperados ${dados.lugares}, encontrados ${n}`);
+    // Um lugar pode aparecer em mais de uma categoria (ex.: restaurante que recebe festas): contam os lugares, não os cartões.
+    const ids = await p.locator('.grade-cartoes > li').evaluateAll((itens) => itens.map((li) => li.dataset.lugar));
+    const n = new Set(ids).size;
+    exigir(n === dados.lugares, `esperados ${dados.lugares} lugares, encontrados ${n}`);
+    exigir(ids.length >= n, 'faltam cartões');
     return axe(p, 'lugares');
   });
 

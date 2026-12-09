@@ -14,11 +14,14 @@ instalado como aplicativo e abre **mesmo sem internet**.
 
 - **Mapa próprio da região**, guardado no próprio site: nenhum pedido a serviços de mapas de terceiros,
   sem chave de API e sem custo por acesso. Tem relevo sombreado, vista em 3D e tema claro e escuro.
-- **85 lugares**, cada um com página própria: descrição, endereço, contato, posição no mapa (com aviso
+- **90 lugares**, cada um com página própria: descrição, endereço, contato, posição no mapa (com aviso
   quando é aproximada), botão "Como chegar" e **as fontes de cada informação**.
 - **3 roteiros** calculados sobre as ruas do OpenStreetMap, com distância, tempo, paradas numeradas e
   perfil de altitude: centro histórico a pé, volta das duas pontes e interior de carro.
-- **Busca e filtros** por categoria, botão "onde estou" com a distância até cada lugar.
+- **Busca e filtros por vontade** (comer, passear, jogar, festejar, dormir...), buscas rápidas ("Pizza",
+  "Pádel"), botão **"Me surpreenda"**, que sorteia um lugar, e **"Perto de mim"**, que ordena pela distância.
+- **"Quero ir"**: o coração guarda lugares no aparelho da pessoa e monta um roteiro que abre no Google
+  Maps e pode ser enviado por link. Nada vai para servidor.
 - **Página da cidade** com dados do IBGE, história, acessos e calendário de eventos, tudo com fonte.
 - **Modo sem internet:** depois da primeira visita, as páginas e o mapa ficam guardados no aparelho.
 - **Privacidade:** sem cadastro, sem cookies e sem rastreamento.

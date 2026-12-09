@@ -1,0 +1,61 @@
+{
+  "id": "ser-brf",
+  "nome": "SER BRF – Sociedade Esportiva e Recreativa",
+  "nomeCurto": "SER BRF",
+  "outrosNomes": [
+    "SERP",
+    "SER Perdigão",
+    "SER-BRF",
+    "Sociedade Esportiva e Recreativa Perdigão"
+  ],
+  "categoria": "esporte",
+  "tambem": [
+    "festas"
+  ],
+  "tipo": "Clube de associados",
+  "destaque": 1,
+  "resumo": "Clube esportivo e recreativo ligado à BRF, que promove campeonato de futsal e cede espaços aos associados.",
+  "descricao": [
+    "Sociedade esportiva e recreativa com associados, antes conhecida como SERP (Sociedade Esportiva e Recreativa Perdigão). Em novembro de 2025, promovia o Campeonato de Futsal da SER BRF, segundo a Rádio Capinzal.",
+    "Em dezembro de 2024, as dependências receberam a confraternização dos colaboradores da BRF; a mesma notícia informa que os associados podem reservar os espaços.",
+    "O telefone consta no Plano Municipal de Cultura (2021) e na base aberta Overture Maps, que registra o clube ao sul da cidade. O endereço das duas fontes (“Distrito Barro Preto, 7”) não permite localizar a entrada."
+  ],
+  "municipio": "Capinzal",
+  "coordenadas": [
+    -51.61294,
+    -27.38111
+  ],
+  "precisao": "aproximada",
+  "origemCoordenadas": "Posição do registro “SERP – Sociedade Esportiva e Recreativa Perdigão” na base aberta Overture Maps (origem: página no Facebook). Não foi conferida no local.",
+  "contato": {
+    "telefone": "(49) 3555-1238"
+  },
+  "aviso": "Clube de associados: as fontes não informam se há acesso para visitantes.",
+  "fontes": [
+    {
+      "titulo": "Rádio Capinzal – Rodada decisiva do Campeonato de Futsal da SER BRF de Capinzal (01/11/2025)",
+      "url": "https://www.capinzalfm.com.br/noticia/rodada-decisiva-do-campeonato-de-futsal-da-ser-brf-de-capinzal-teve-33-gols-em-cinco-jogos",
+      "tipo": "imprensa",
+      "acesso": "2026-12-09"
+    },
+    {
+      "titulo": "Rádio Capinzal – BRF de Capinzal retoma confraternização para colaboradores (16/12/2024)",
+      "url": "https://capinzalfm.com.br/noticia/brf-de-capinzal-retoma-confraternizacao-para-colaboradores-com-programacao-especial",
+      "tipo": "imprensa",
+      "acesso": "2026-12-09"
+    },
+    {
+      "titulo": "Prefeitura de Capinzal – Lei 3.426/2021, Plano Municipal de Cultura (PDF)",
+      "url": "https://capinzal.sc.gov.br/uploads/sites/200/2024/03/Plano-Municipal-de-Cultura-2021-2023.pdf",
+      "tipo": "oficial",
+      "acesso": "2026-12-09"
+    },
+    {
+      "titulo": "Overture Maps – base aberta de lugares, versão 2026-11-18 (registro “SERP – Sociedade Esportiva and Recreativa Perdigão”, origem: página no Facebook)",
+      "url": "https://explore.overturemaps.org/#17/-27.38111/-51.61294",
+      "tipo": "base",
+      "acesso": "2026-12-09"
+    }
+  ],
+  "conferidoEm": "2026-12-09"
+}

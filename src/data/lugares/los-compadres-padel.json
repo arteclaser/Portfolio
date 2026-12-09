@@ -1,0 +1,54 @@
+{
+  "id": "los-compadres-padel",
+  "nome": "Los Compadres Padel e Camping",
+  "nomeCurto": "Los Compadres Padel",
+  "outrosNomes": [
+    "Padel Los Compadres",
+    "Pádel Capinzal"
+  ],
+  "categoria": "esporte",
+  "tipo": "Pádel (3 quadras) e camping",
+  "destaque": 2,
+  "resumo": "Clube de pádel com 3 quadras na Barra do Leão, a cerca de 6 km do centro de Capinzal.",
+  "descricao": [
+    "Clube de pádel listado como “Capinzal” no diretório Padel Lands, com 3 quadras, e na plataforma de torneios ELOnet. O diretório o classifica também como camping.",
+    "O endereço das fontes é a Estrada Galdina, no distrito de Barra do Leão, que pertence a Campos Novos e fica do outro lado da divisa com Capinzal.",
+    "Em setembro de 2024, o portal Super Padel noticiou o início do projeto Padel na Apae Capinzal, uma parceria do professor Marlon Igor com o clube. Não encontramos registro de 2025 ou 2026 sobre horários e reservas: combine pelo telefone ou pelo Instagram."
+  ],
+  "municipio": "Campos Novos (distrito de Barra do Leão)",
+  "localidade": "Barra do Leão",
+  "endereco": "Estrada Galdina, s/n – Barra do Leão",
+  "coordenadas": [
+    -51.56259,
+    -27.31133
+  ],
+  "precisao": "aproximada",
+  "origemCoordenadas": "Posição aproximada: centro do distrito de Barra do Leão no OpenStreetMap. As fontes trazem só o nome da estrada; pode haver diferença de alguns quilômetros.",
+  "contato": {
+    "telefone": "(49) 99813-3797",
+    "instagram": "https://www.instagram.com/padelcampingloscompadres/"
+  },
+  "situacao": "a-confirmar",
+  "aviso": "A posição no mapa marca o distrito, não a entrada do clube. Peça a localização antes de sair.",
+  "fontes": [
+    {
+      "titulo": "Padel Lands – Los Compadres Padel e Camping (diretório de quadras)",
+      "url": "https://padellands.com/en/accommodation-with-padel-courts/los-compadres-padel-e-camping/",
+      "tipo": "plataforma",
+      "acesso": "2026-12-09"
+    },
+    {
+      "titulo": "Super Padel – Padel na Apae expande projeto e começa a atender segunda cidade em Santa Catarina (04/09/2024)",
+      "url": "https://superpadel.com.br/2024/09/04/padel-na-apae-expande-projeto-e-comeca-a-atender-segunda-cidade-em-santa-catarina/",
+      "tipo": "imprensa",
+      "acesso": "2026-12-09"
+    },
+    {
+      "titulo": "ELOnet – arenas parceiras (plataforma de torneios, com sede em Capinzal)",
+      "url": "https://elonet.club/",
+      "tipo": "plataforma",
+      "acesso": "2026-12-09"
+    }
+  ],
+  "conferidoEm": "2026-12-09"
+}

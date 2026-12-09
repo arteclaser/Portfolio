@@ -1,0 +1,43 @@
+{
+  "id": "cabana-toca-da-raposa",
+  "nome": "Cabana Toca da Raposa",
+  "categoria": "hospedagem",
+  "tipo": "Cabana por temporada",
+  "destaque": 2,
+  "resumo": "Cabana rural para até 4 pessoas, com hidromassagem e fogueira, alugada por temporada.",
+  "descricao": [
+    "Cabana em uma propriedade rural de Capinzal, alugada inteira por temporada. O anúncio no Airbnb informa lugar para até 4 hóspedes, um quarto, cozinha, hidromassagem privativa, fogueira, churrasqueira e acesso a um lago, e diz que aceita animais.",
+    "O anúncio situa a cabana a cerca de 3 km do centro; outro site de reservas traz o endereço “Linha São Roque”. O local exato só é informado depois da reserva."
+  ],
+  "municipio": "Capinzal",
+  "localidade": "Linha São Roque",
+  "endereco": "Linha São Roque – interior",
+  "coordenadas": [
+    -51.56306,
+    -27.36808
+  ],
+  "precisao": "aproximada",
+  "origemCoordenadas": "Posição aproximada: comunidade de São Roque no OpenStreetMap. O anúncio não mostra o local exato; pode haver diferença de alguns quilômetros.",
+  "contato": {
+    "site": "https://www.airbnb.com.br/rooms/850668172091667548",
+    "instagram": "https://www.instagram.com/cabanatocadaraposa/"
+  },
+  "situacao": "confirmado",
+  "evidencia": "anúncio ativo no Airbnb em dezembro de 2026",
+  "aviso": "Hospedagem só com reserva. O endereço é passado pelo anfitrião depois da confirmação.",
+  "fontes": [
+    {
+      "titulo": "Airbnb – Toca da Raposa Cabin, Capinzal",
+      "url": "https://www.airbnb.com/rooms/850668172091667548",
+      "tipo": "plataforma",
+      "acesso": "2026-12-09"
+    },
+    {
+      "titulo": "Hotel Santa Catarina – hospedagens em Capinzal",
+      "url": "https://www.hotelsantacatarina.com/en/capinzal-hotels-272263/",
+      "tipo": "plataforma",
+      "acesso": "2026-12-09"
+    }
+  ],
+  "conferidoEm": "2026-12-09"
+}

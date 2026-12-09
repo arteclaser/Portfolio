@@ -5,7 +5,10 @@
   "outrosNomes": [
     "Asmuca"
   ],
-  "categoria": "natureza",
+  "categoria": "esporte",
+  "tambem": [
+    "festas"
+  ],
   "tipo": "Sede de associação",
   "destaque": 1,
   "resumo": "Sede social dos servidores municipais, com campo de futebol, quiosque e churrasqueiras, de uso dos associados.",

@@ -24,7 +24,8 @@ O nome do arquivo é o `id` do lugar e também o endereço da página (`/lugares
 | --- | --- | --- |
 | `id`, `nome` | sim | Identificador (minúsculas e hífens) e nome completo |
 | `nomeCurto`, `outrosNomes` | não | Nome curto para o mapa; outros nomes, que entram na busca |
-| `categoria` | sim | `historia`, `fe`, `natureza`, `sabores`, `hospedagem` ou `apoio` |
+| `categoria` | sim | `sabores`, `natureza`, `esporte`, `festas`, `hospedagem`, `historia`, `fe` ou `apoio` |
+| `tambem` | não | Outras categorias em que o lugar também aparece nos filtros (ex.: restaurante que recebe festas: `["festas"]`). Só com fonte que sustente |
 | `tipo` | sim | Rótulo curto: "Museu", "Ponte pênsil histórica", "Churrascaria" |
 | `destaque` | sim | 3 = cartão-postal, 2 = importante, 1 = normal (define tamanho e ordem) |
 | `resumo` | sim | Uma frase, até 200 caracteres |

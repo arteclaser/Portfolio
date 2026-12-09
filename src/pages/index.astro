@@ -6,12 +6,30 @@ import Simbolo from '../components/Simbolo.astro';
 import { categorias } from '../data/categorias';
 import { navegacao, site } from '../data/site';
 import { lugares, rotas, urlRota } from '../lib/dados';
-import { formatarDistancia } from '../lib/geo';
+import { formatarDistancia, normalizar } from '../lib/geo';
 import Base from '../layouts/Base.astro';
 
-const usadas = categorias.filter((c) => lugares.some((l) => l.categoria === c.id));
-const quantos = (id: string) => lugares.filter((l) => l.categoria === id).length;
+const categoriasDe = (l: (typeof lugares)[number]) => [l.categoria, ...(l.tambem ?? [])];
+const usadas = categorias.filter((c) => lugares.some((l) => categoriasDe(l).includes(c.id)));
+const quantos = (id: string) => lugares.filter((l) => categoriasDe(l).includes(id as never)).length;
 const rotuloModo = { 'a-pe': 'a pé', carro: 'de carro', bicicleta: 'de bicicleta' } as const;
+
+// Buscas rápidas: só aparecem as que encontram pelo menos um lugar.
+const textoDe = (l: (typeof lugares)[number]) => normalizar([l.nome, ...(l.outrosNomes ?? []), l.tipo].join(' '));
+const atalhos = [
+  { emoji: '🍕', rotulo: 'Pizza', termo: 'pizza' },
+  { emoji: '🍔', rotulo: 'Lanche', termo: 'lanch' },
+  { emoji: '🍦', rotulo: 'Sorvete', termo: 'sorvet' },
+  { emoji: '🥖', rotulo: 'Padaria', termo: 'padaria' },
+  { emoji: '☕', rotulo: 'Café', termo: 'cafe' },
+  { emoji: '🎾', rotulo: 'Pádel', termo: 'padel' },
+  { emoji: '🎣', rotulo: 'Pesque-pague', termo: 'pesque' },
+  { emoji: '⚽', rotulo: 'Futebol', termo: 'futebol' },
+  { emoji: '🏡', rotulo: 'Cabana', termo: 'cabana' },
+  { emoji: '🏨', rotulo: 'Hotel', termo: 'hotel' },
+  { emoji: '🏛️', rotulo: 'Museu', termo: 'museu' },
+  { emoji: '🌳', rotulo: 'Praça', termo: 'praca' },
+].filter((a) => lugares.some((l) => textoDe(l).includes(a.termo)));
 ---
 <Base atual="mapa" formato="app" descricao={site.descricao}>
   <div class="app" data-app data-modo="explorar" data-visao="mapa">
@@ -36,45 +54,80 @@ const rotuloModo = { 'a-pe': 'a pé', carro: 'de carro', bicicleta: 'de biciclet
           ))}
         </ul>
       </nav>
-      <div class="painel__titulo">
-        <h1 id="titulo-painel">O que ver em Capinzal</h1>
-        <p>{lugares.length} lugares no mapa, com endereço, fontes e roteiros traçados pelas ruas.</p>
+      <div class="painel__corpo" data-corpo>
+        <div class="painel__titulo">
+          <h1 id="titulo-painel">Bora conhecer Capinzal?</h1>
+          <p>{lugares.length} lugares pra comer, passear, jogar, festejar e descansar. Escolha o que você tá a fim de fazer.</p>
+        </div>
+
+        <div class="busca" role="search">
+          <label class="oculto-visual" for="busca">Buscar lugares em Capinzal</label>
+          <Icone nome="search" />
+          <input id="busca" type="search" placeholder="Pizza, pádel, museu…" autocomplete="off" enterkeyhint="search" data-busca />
+          <button type="button" class="busca__limpar" data-limpar hidden aria-label="Limpar a busca"><Icone nome="x" tamanho={18} /></button>
+        </div>
+
+        <div class="controles">
+          <div class="acoes" role="group" aria-label="Atalhos do mapa">
+            <button type="button" class="acao" data-surpresa><span class="emoji" aria-hidden="true">🎲</span><span class="acao__texto">Me surpreenda</span></button>
+            <button type="button" class="acao" data-perto aria-pressed="false"><span class="emoji" aria-hidden="true">📍</span><span class="acao__texto">Perto de mim</span></button>
+            <button type="button" class="acao acao--quero" data-so-quero aria-pressed="false">
+              <span class="emoji" aria-hidden="true">❤️</span><span class="acao__texto">Quero ir</span><span class="acao__n" data-quero-n>0</span><span class="oculto-visual"> lugares na lista</span>
+            </button>
+          </div>
+
+          <div class="filtros" role="group" aria-label="O que você quer fazer?">
+            {usadas.map((c) => (
+              <button type="button" class:list={['chip', 'chip--vontade', `cat-${c.id}`]} data-filtro={c.id} aria-pressed="false" title={c.nome}>
+                <span class="emoji" aria-hidden="true">{c.emoji}</span>
+                {c.curto}
+                <span class="chip__n" aria-hidden="true">{quantos(c.id)}</span>
+                <span class="oculto-visual">: {c.nome} ({quantos(c.id)} lugares)</span>
+              </button>
+            ))}
+          </div>
+
+          <div class="atalhos" role="group" aria-label="Buscas rápidas">
+            {atalhos.map((a) => (
+              <button type="button" class="atalho" data-atalho={a.rotulo} aria-pressed="false"><span class="emoji" aria-hidden="true">{a.emoji}</span>{a.rotulo}</button>
+            ))}
+          </div>
+        </div>
+
+        <div class="roteiro" data-roteiro hidden>
+          <p class="roteiro__texto" data-roteiro-texto></p>
+          <div class="roteiro__acoes">
+            <a class="botao botao--p" data-roteiro-abrir href="#" target="_blank" rel="noopener"><Icone nome="navigation" tamanho={16} />Abrir a rota</a>
+            <button type="button" class="botao botao--p botao--claro" data-roteiro-compartilhar><Icone nome="share-2" tamanho={16} /><span data-rotulo>Mandar pra alguém</span></button>
+            <button type="button" class="botao botao--p botao--claro" data-roteiro-limpar><Icone nome="trash-2" tamanho={16} />Limpar</button>
+          </div>
+        </div>
+
+        <div class="dica" data-dica="hospedagem" hidden>
+          <span class="emoji" aria-hidden="true">🏡</span>
+          <p>
+            Quer casa ou cabana por temporada? Os anúncios mudam toda hora, então vale olhar direto no{' '}
+            <a href="https://www.airbnb.com.br/capinzal-brazil/stays" target="_blank" rel="noopener">Airbnb</a> e no{' '}
+            <a href="https://www.booking.com/searchresults.pt-br.html?ss=Capinzal%2C+Santa+Catarina" target="_blank" rel="noopener">Booking</a>.
+          </p>
+        </div>
+
+        <p class="painel__contagem">
+          <span role="status" aria-live="polite" data-contagem>{lugares.length} lugares por aqui</span>
+        </p>
+
+        <ul class="lista" role="list" data-lista aria-label="Lugares">
+          {lugares.map((lugar) => <CartaoLugar lugar={lugar} paraMapa nivelTitulo="h2" />)}
+        </ul>
+        <p class="lista__vazia" data-vazio hidden>Xi, não achei nada. Tenta outra palavra ou tira os filtros.</p>
       </div>
-
-      <div class="busca" role="search">
-        <label class="oculto-visual" for="busca">Buscar lugares em Capinzal</label>
-        <Icone nome="search" />
-        <input id="busca" type="search" placeholder="Buscar em Capinzal" autocomplete="off" enterkeyhint="search" data-busca />
-        <button type="button" class="busca__limpar" data-limpar hidden aria-label="Limpar a busca"><Icone nome="x" tamanho={18} /></button>
-      </div>
-
-      <div class="filtros" role="group" aria-label="Filtrar por categoria">
-        {usadas.map((c) => (
-          <button type="button" class:list={['chip', `cat-${c.id}`]} data-filtro={c.id} aria-pressed="false">
-            <Icone nome={c.icone} tamanho={17} />
-            {c.nome}
-            <span class="chip__n" aria-hidden="true">{quantos(c.id)}</span>
-            <span class="oculto-visual">({quantos(c.id)} lugares)</span>
-          </button>
-        ))}
-      </div>
-
-      <p class="painel__contagem">
-        <span role="status" aria-live="polite" data-contagem>{lugares.length} lugares</span>
-        <button type="button" data-ordenar hidden>Ordenar por distância</button>
-      </p>
-
-      <ul class="lista" role="list" data-lista aria-label="Lugares">
-        {lugares.map((lugar) => <CartaoLugar lugar={lugar} paraMapa nivelTitulo="h2" />)}
-      </ul>
-      <p class="lista__vazia" data-vazio hidden>Nenhum lugar encontrado. Tente outra palavra ou desmarque os filtros.</p>
     </section>
 
     <div class="mapa" data-estado="carregando">
       <div class="mapa__tela" id="mapa" role="region" aria-label="Mapa interativo de Capinzal. A lista de lugares traz as mesmas informações."></div>
       <div class="mapa__aviso">
         <span class="mapa__carregando" aria-hidden="true"></span>
-        <p>Carregando o mapa…</p>
+        <p>Abrindo o mapa…</p>
         <noscript><p>O mapa interativo precisa de JavaScript. A <a href="/lugares/">lista de lugares</a> funciona sem ele.</p></noscript>
       </div>
 
@@ -89,6 +142,8 @@ const rotuloModo = { 'a-pe': 'a pé', carro: 'de carro', bicicleta: 'de biciclet
         </nav>
       )}
 
+      <p class="torrada" role="status" aria-live="polite" data-torrada hidden></p>
+
       <button type="button" class="alternar-visao" data-alternar-visao aria-pressed="false">
         <span data-icone="lista"><Icone nome="list" tamanho={18} /></span>
         <span data-icone="mapa" hidden><Icone nome="map" tamanho={18} /></span>
@@ -99,6 +154,7 @@ const rotuloModo = { 'a-pe': 'a pé', carro: 'de carro', bicicleta: 'de biciclet
 
   <template id="icones-do-mapa">
     {usadas.map((c) => <span data-icone={c.icone}><Icone nome={c.icone} tamanho={17} /></span>)}
+    <span data-icone="heart"><Icone nome="heart" tamanho={17} /></span>
   </template>
 
   <script>

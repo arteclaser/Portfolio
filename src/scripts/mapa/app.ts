@@ -2,6 +2,7 @@
 // A lista em HTML é a fonte dos dados e também a alternativa acessível ao mapa.
 import Supercluster from 'supercluster';
 import { distanciaM, formatarDistancia, normalizar } from '../../lib/geo';
+import { gravarQuero, lerQuero } from '../quero';
 import { criarMapa, desenharRota, maplibregl, temWebGL, type Mapa } from './nucleo';
 
 interface Item {
@@ -11,6 +12,8 @@ interface Item {
   lon: number;
   lat: number;
   categoria: string;
+  /** Categoria principal e as secundárias: o lugar aparece nos filtros de todas. */
+  categorias: string[];
   icone: string;
   destaque: number;
   nome: string;
@@ -51,6 +54,16 @@ function iniciar(app: HTMLElement) {
   const botaoOrdenar = app.querySelector<HTMLButtonElement>('[data-ordenar]');
   const botaoVisao = app.querySelector<HTMLButtonElement>('[data-alternar-visao]');
   const filtros = [...app.querySelectorAll<HTMLButtonElement>('[data-filtro]')];
+  const corpo = app.querySelector<HTMLElement>('[data-corpo]');
+  const botaoSurpresa = app.querySelector<HTMLButtonElement>('[data-surpresa]');
+  const botaoPerto = app.querySelector<HTMLButtonElement>('[data-perto]');
+  const botaoSoQuero = app.querySelector<HTMLButtonElement>('[data-so-quero]');
+  const atalhos = [...app.querySelectorAll<HTMLButtonElement>('[data-atalho]')];
+  const dicas = [...app.querySelectorAll<HTMLElement>('[data-dica]')];
+  const caixaRoteiro = app.querySelector<HTMLElement>('[data-roteiro]');
+  const textoRoteiro = app.querySelector<HTMLElement>('[data-roteiro-texto]');
+  const linkRoteiro = app.querySelector<HTMLAnchorElement>('[data-roteiro-abrir]');
+  const torrada = app.querySelector<HTMLElement>('[data-torrada]');
   const celular = matchMedia('(max-width: 899px)');
   const semMovimento = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -61,6 +74,7 @@ function iniciar(app: HTMLElement) {
     lon: Number(el.dataset.lon),
     lat: Number(el.dataset.lat),
     categoria: el.dataset.categoria!,
+    categorias: (el.dataset.categorias ?? el.dataset.categoria ?? '').split(' ').filter(Boolean),
     icone: el.dataset.icone!,
     destaque: Number(el.dataset.destaque ?? 1),
     nome: el.dataset.nome!,
@@ -87,23 +101,41 @@ function iniciar(app: HTMLElement) {
   const marcadores = new Map<string, maplibregl.Marker>();
   let balao: maplibregl.Popup | null = null;
 
+  // ------------------------------------------------------------------ recado rápido na tela
+  let esperaTorrada = 0;
+  function avisar(texto: string) {
+    if (!torrada) return;
+    torrada.textContent = texto;
+    torrada.hidden = false;
+    clearTimeout(esperaTorrada);
+    esperaTorrada = window.setTimeout(() => (torrada.hidden = true), 3400);
+  }
+
   // ------------------------------------------------------------------ filtros e busca
   const ativos = new Set<string>();
+  /** Lugares marcados com o coração ("Quero ir"). */
+  let quero = new Set(lerQuero());
+  /** Mostrar só os lugares da lista "Quero ir". */
+  let soQuero = false;
 
   function aplicarFiltros() {
     const termo = normalizar(campoBusca?.value ?? '');
     let total = 0;
     for (const item of itens) {
-      item.visivel = (ativos.size === 0 || ativos.has(item.categoria)) && (!termo || item.busca.includes(termo));
+      item.visivel =
+        (ativos.size === 0 || item.categorias.some((c) => ativos.has(c))) && (!termo || item.busca.includes(termo)) && (!soQuero || quero.has(item.id));
       item.el.hidden = !item.visivel;
       if (item.visivel) total += 1;
     }
     if (contagem && modo === 'explorar') {
       contagem.textContent =
-        total === 0 ? 'Nenhum lugar encontrado' : total === 1 ? '1 lugar' : `${total} lugares${total < itens.length ? ` de ${itens.length}` : ''}`;
+        total === 0 ? 'Nenhum lugar encontrado' : total === 1 ? '1 lugar' : `${total} lugares${total < itens.length ? ` de ${itens.length}` : ' por aqui'}`;
     }
-    if (vazio) vazio.hidden = total > 0;
+    if (vazio) vazio.hidden = total > 0 || (soQuero && quero.size === 0);
     if (botaoLimpar) botaoLimpar.hidden = !termo;
+    for (const dica of dicas) dica.hidden = !ativos.has(dica.dataset.dica!);
+    for (const atalho of atalhos) atalho.setAttribute('aria-pressed', String(termo !== '' && normalizar(atalho.dataset.atalho!) === termo));
+    atualizarRoteiro();
     if (selecionado && !porId.get(selecionado)?.visivel) selecionar(null);
     reindexar();
     guardarEstado();
@@ -134,6 +166,144 @@ function iniciar(app: HTMLElement) {
     campoBusca.value = '';
     aplicarFiltros();
     campoBusca.focus();
+  });
+
+  // Buscas rápidas ("Pizza", "Pádel"...): preenchem a busca; tocar de novo desfaz.
+  for (const atalho of atalhos) {
+    atalho.addEventListener('click', () => {
+      if (!campoBusca) return;
+      const ligado = atalho.getAttribute('aria-pressed') !== 'true';
+      campoBusca.value = ligado ? atalho.dataset.atalho! : '';
+      aplicarFiltros();
+      enquadrarVisiveis();
+    });
+  }
+
+  // "Me surpreenda": sorteia um lugar entre os que estão à vista.
+  botaoSurpresa?.addEventListener('click', () => {
+    const candidatos = itens.filter((item) => item.visivel && item.id !== selecionado);
+    if (!candidatos.length) {
+      avisar('Não sobrou nada pra sortear. Tira um filtro aí!');
+      return;
+    }
+    const sorteado = candidatos[Math.floor(Math.random() * candidatos.length)];
+    if (celular.matches && app.dataset.visao === 'lista') botaoVisao?.click();
+    selecionar(sorteado.id, { voar: true, rolar: true });
+    avisar(`🎲 Que tal ${sorteado.nome}?`);
+  });
+
+  // ------------------------------------------------------------------ "Quero ir": a lista da pessoa vira roteiro
+  /** Ordem de visita: começa pelo lugar mais perto da pessoa (ou pelo primeiro) e segue sempre para o mais próximo. */
+  function ordemDoRoteiro(): Item[] {
+    const faltam = itens.filter((item) => quero.has(item.id));
+    const ordem: Item[] = [];
+    let ponto: [number, number] | null = posicao;
+    while (faltam.length) {
+      let escolhido = 0;
+      if (ponto) {
+        let menor = Infinity;
+        faltam.forEach((item, i) => {
+          const metros = distanciaM(ponto!, [item.lon, item.lat]);
+          if (metros < menor) {
+            menor = metros;
+            escolhido = i;
+          }
+        });
+      }
+      const [item] = faltam.splice(escolhido, 1);
+      ordem.push(item);
+      ponto = [item.lon, item.lat];
+    }
+    return ordem;
+  }
+
+  function atualizarRoteiro() {
+    botaoSoQuero?.setAttribute('aria-pressed', String(soQuero));
+    if (!caixaRoteiro) return;
+    caixaRoteiro.hidden = !soQuero;
+    if (!soQuero) return;
+    const paradas = ordemDoRoteiro();
+    const maximo = 10; // limite de paradas do link de rotas do Google Maps
+    if (textoRoteiro) {
+      textoRoteiro.textContent =
+        paradas.length === 0
+          ? 'Sua lista tá vazia. Toque no coração de um lugar pra começar a montar seu roteiro.'
+          : paradas.length === 1
+            ? 'Um lugar na lista. Marque mais corações e isso vira um roteiro.'
+            : `Seu roteiro tem ${paradas.length} lugares. A rota sai de onde você estiver.${paradas.length > maximo ? ` O Google Maps aceita até ${maximo} paradas: vão as ${maximo} primeiras.` : ''}`;
+    }
+    caixaRoteiro.dataset.vazio = String(paradas.length === 0);
+    if (linkRoteiro) {
+      const pontos = paradas.slice(0, maximo).map((item) => `${item.lat},${item.lon}`);
+      const meio = pontos.slice(0, -1).join('|');
+      linkRoteiro.href = pontos.length
+        ? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(pontos[pontos.length - 1])}${meio ? `&waypoints=${encodeURIComponent(meio)}` : ''}`
+        : '#';
+    }
+  }
+
+  botaoSoQuero?.addEventListener('click', () => {
+    soQuero = !soQuero;
+    aplicarFiltros();
+    if (soQuero && quero.size) enquadrarVisiveis();
+  });
+
+  document.addEventListener('quero', (evento) => {
+    const antes = quero.size;
+    quero = new Set((evento as CustomEvent<string[]>).detail);
+    if (quero.size > antes) avisar('Tá na sua lista ❤️');
+    else if (quero.size < antes) avisar(quero.size ? 'Saiu da lista' : 'Lista zerada');
+    if (soQuero) aplicarFiltros();
+    else {
+      atualizarRoteiro();
+      atualizarMarcadores();
+    }
+  });
+
+  app.querySelector('[data-roteiro-limpar]')?.addEventListener('click', () => gravarQuero([]));
+  app.querySelector<HTMLElement>('[data-roteiro-compartilhar]')?.addEventListener('click', async () => {
+    const ids = ordemDoRoteiro().map((item) => item.id);
+    if (!ids.length) {
+      avisar('Marque um lugar com o coração primeiro.');
+      return;
+    }
+    const dados = { title: 'Meu roteiro em Capinzal', text: `Olha os ${ids.length} lugares que eu quero conhecer em Capinzal:`, url: `${location.origin}/?quero=${ids.join(',')}` };
+    try {
+      if (navigator.share) await navigator.share(dados);
+      else {
+        await navigator.clipboard.writeText(dados.url);
+        avisar('Link do roteiro copiado!');
+      }
+    } catch (erro) {
+      if ((erro as DOMException)?.name !== 'AbortError') avisar('Não deu pra compartilhar agora.');
+    }
+  });
+
+  // "Perto de mim": pede a localização e põe os lugares mais próximos primeiro.
+  let ordenarAoLocalizar = false;
+  function ordenarPorDistancia() {
+    if (!posicao) return;
+    const ordenados = [...itens].sort((a, b) => Number(a.el.dataset.metros) - Number(b.el.dataset.metros));
+    for (const item of ordenados) lista.append(item.el);
+    (celular.matches ? lista : (corpo ?? lista)).scrollTo({ top: 0, left: 0 });
+    botaoPerto?.setAttribute('aria-pressed', 'true');
+    if (botaoOrdenar) botaoOrdenar.hidden = true;
+    avisar('📍 Os mais perto de você vêm primeiro');
+  }
+  function semLocalizacao() {
+    if (!ordenarAoLocalizar) return;
+    ordenarAoLocalizar = false;
+    avisar('Não consegui pegar sua localização. Confere a permissão do navegador.');
+  }
+  botaoPerto?.addEventListener('click', () => {
+    if (posicao) {
+      ordenarPorDistancia();
+      return;
+    }
+    ordenarAoLocalizar = true;
+    if (ctx?.localizador) ctx.localizador.trigger();
+    else if (navigator.geolocation) navigator.geolocation.getCurrentPosition((p) => mostrarDistancias(p.coords), semLocalizacao, { timeout: 12000 });
+    else semLocalizacao();
   });
 
   // ------------------------------------------------------------------ lista ⇄ mapa (celular)
@@ -196,12 +366,12 @@ function iniciar(app: HTMLElement) {
       const camera = ctx
         ? { centro: ctx.mapa.getCenter().toArray(), zoom: ctx.mapa.getZoom(), giro: ctx.mapa.getBearing(), inclinacao: ctx.mapa.getPitch() }
         : null;
-      sessionStorage.setItem(chaveEstado, JSON.stringify({ camera, selecionado, filtros: [...ativos], busca: campoBusca?.value ?? '' }));
+      sessionStorage.setItem(chaveEstado, JSON.stringify({ camera, selecionado, filtros: [...ativos], busca: campoBusca?.value ?? '', soQuero }));
     } catch {
       /* sem armazenamento */
     }
   }
-  function lerEstado(): { camera?: { centro: [number, number]; zoom: number; giro: number; inclinacao: number } | null; selecionado?: string | null; filtros?: string[]; busca?: string } {
+  function lerEstado(): { camera?: { centro: [number, number]; zoom: number; giro: number; inclinacao: number } | null; selecionado?: string | null; filtros?: string[]; busca?: string; soQuero?: boolean } {
     try {
       return JSON.parse(sessionStorage.getItem(chaveEstado) ?? '{}');
     } catch {
@@ -220,6 +390,15 @@ function iniciar(app: HTMLElement) {
     }
   }
   if (campoBusca && estado.busca) campoBusca.value = estado.busca;
+  soQuero = Boolean(estado.soQuero);
+  // Roteiro recebido por link (?quero=a,b,c): entra na lista da pessoa e já aparece filtrado.
+  const recebidos = (parametros.get('quero') ?? '').split(',').filter((id) => porId.has(id));
+  if (recebidos.length) {
+    soQuero = true;
+    gravarQuero([...quero, ...recebidos]);
+    history.replaceState(null, '', location.pathname);
+    avisar(`Roteiro recebido: ${recebidos.length} ${recebidos.length === 1 ? 'lugar' : 'lugares'} ❤️`);
+  }
 
   // ------------------------------------------------------------------ mapa
   function semMapa() {
@@ -389,6 +568,7 @@ function iniciar(app: HTMLElement) {
       const el = marcador.getElement();
       if (atual) el.setAttribute('aria-current', 'true');
       else el.removeAttribute('aria-current');
+      el.toggleAttribute('data-na-lista', quero.has(chave.slice(2)));
       el.style.zIndex = atual ? '3' : '';
     }
   }
@@ -434,7 +614,7 @@ function iniciar(app: HTMLElement) {
     }
     tipo.append(`${item.tipo} · ${item.onde}`);
     const acoes = elemento('div', 'balao__acoes');
-    const detalhes = elemento('a', 'botao botao--p', 'Ver detalhes');
+    const detalhes = elemento('a', 'botao botao--p', 'Ver mais');
     detalhes.href = item.url;
     const chegar = elemento('a', 'botao botao--p botao--claro', 'Como chegar');
     chegar.href = item.comoChegar;
@@ -442,7 +622,15 @@ function iniciar(app: HTMLElement) {
     chegar.rel = 'noopener';
     acoes.append(detalhes, chegar);
     corpo.append(tipo, elemento('h2', 'balao__nome', item.nome), elemento('p', 'balao__resumo', item.resumo), acoes);
-    caixa.append(corpo);
+    const coracao = elemento('button', 'quero quero--balao');
+    coracao.type = 'button';
+    coracao.dataset.quero = item.id;
+    coracao.setAttribute('aria-pressed', String(quero.has(item.id)));
+    coracao.setAttribute('aria-label', `Quero ir: ${item.nome}`);
+    coracao.title = 'Quero ir';
+    const desenho = icone('heart');
+    if (desenho) coracao.append(desenho);
+    caixa.append(corpo, coracao);
 
     balao = new maplibregl.Popup({ className: 'balao', offset: 26, closeButton: true, focusAfterOpen: false, maxWidth: 'none' })
       .setLngLat([item.lon, item.lat])
@@ -487,7 +675,9 @@ function iniciar(app: HTMLElement) {
     if (opcoes.voar) {
       const dentro = mapa.getBounds().contains([item.lon, item.lat]);
       const zoom = Math.max(mapa.getZoom(), modo === 'rota' ? 14.5 : 15.2);
-      const destino = { center: [item.lon, item.lat] as [number, number], zoom, padding: margem() };
+      // No computador, o lugar para um pouco acima do meio: a ficha abre embaixo dele sem sair da tela.
+      const desvio: [number, number] = celular.matches || opcoes.balao === false ? [0, 0] : [0, -Math.min(170, tela.clientHeight * 0.2)];
+      const destino = { center: [item.lon, item.lat] as [number, number], zoom, padding: margem(), offset: desvio };
       if (semMovimento.matches) mapa.jumpTo(destino);
       else if (dentro && Math.abs(zoom - mapa.getZoom()) < 0.6) mapa.easeTo({ ...destino, duration: 500 });
       else mapa.flyTo({ ...destino, duration: 1100, essential: false });
@@ -524,16 +714,16 @@ function iniciar(app: HTMLElement) {
       item.el.dataset.metros = String(Math.round(metros));
     }
     if (botaoOrdenar) botaoOrdenar.hidden = modo === 'rota';
+    if (ordenarAoLocalizar) {
+      ordenarAoLocalizar = false;
+      ordenarPorDistancia();
+    }
+    atualizarRoteiro();
   }
   ctx.localizador?.on('geolocate', (evento) => mostrarDistancias((evento as unknown as GeolocationPosition).coords));
   ctx.localizador?.on('outofmaxbounds', (evento) => mostrarDistancias((evento as unknown as GeolocationPosition).coords));
-  botaoOrdenar?.addEventListener('click', () => {
-    if (!posicao) return;
-    const ordenados = [...itens].sort((a, b) => Number(a.el.dataset.metros) - Number(b.el.dataset.metros));
-    for (const item of ordenados) lista.append(item.el);
-    botaoOrdenar.hidden = true;
-    lista.scrollTo({ top: 0, left: 0 });
-  });
+  ctx.localizador?.on('error', semLocalizacao);
+  botaoOrdenar?.addEventListener('click', ordenarPorDistancia);
 
   celular.addEventListener('change', () => {
     app.dataset.visao = 'mapa';
