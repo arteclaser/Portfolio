@@ -247,19 +247,13 @@
   padding: 0;
   border: 2.5px solid #fff;
   border-radius: 50%;
-  background: var(--cat);
+  background: var(--cat-forte, var(--cat));
   color: #fff;
   box-shadow: 0 1px 3px rgba(0, 0, 0, .35), 0 4px 10px rgba(0, 0, 0, .18);
   cursor: pointer;
   transition: transform .18s cubic-bezier(.3, 1.4, .5, 1), box-shadow .18s ease;
 }
 /* No mapa, o marcador usa sempre a cor forte da categoria (com ícone branco), nos dois temas. */
-.pino.cat-historia { --cat: #A2452A; }
-.pino.cat-fe { --cat: #6A4BA6; }
-.pino.cat-natureza { --cat: #2C7438; }
-.pino.cat-sabores { --cat: #A85400; }
-.pino.cat-hospedagem { --cat: #1E5FAF; }
-.pino.cat-apoio { --cat: #4A5A63; }
 .pino svg { width: 17px; height: 17px; pointer-events: none; }
 .pino--3 { --tam: 40px; }
 .pino--3 svg { width: 20px; height: 20px; }
@@ -268,7 +262,7 @@
 .pino:hover, .pino:focus-visible { transform: scale(1.14); z-index: 2; }
 .pino[aria-current="true"] {
   transform: scale(1.3);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--cat) 35%, transparent), 0 6px 16px rgba(0, 0, 0, .35);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--cat-forte, var(--cat)) 45%, transparent), 0 6px 16px rgba(0, 0, 0, .35);
 }
 .pino__nome {
   position: absolute;
@@ -545,8 +539,11 @@
 .painel__titulo h1 { color: #FFFFFF; }
 .painel__titulo p { color: #FFFFFF; }
 /* A busca "flutua" sobre a borda da faixa colorida. */
-.painel__titulo + .busca { margin-top: -26px; }
-.painel__titulo + .busca input { border-color: transparent; box-shadow: var(--sombra-2); }
+/* (Só no computador: no celular a faixa do título não aparece.) */
+@media (min-width: 900px) {
+  .painel__titulo + .busca { margin-top: -26px; }
+  .painel__titulo + .busca input { border-color: transparent; box-shadow: var(--sombra-2); }
+}
 .painel__rolagem { background-image: var(--aurora); background-repeat: no-repeat; background-size: 100% 420px; }
 
 .pino.cat-historia { --cat: #BE123C; }
@@ -555,6 +552,8 @@
 .pino.cat-sabores { --cat: #C2410C; }
 .pino.cat-hospedagem { --cat: #1D4ED8; }
 .pino.cat-apoio { --cat: #0E7490; }
+.pino.cat-esporte { --cat: #4D7C0F; }
+.pino.cat-festas { --cat: #A21CAF; }
 .grupo { background: var(--degrade); box-shadow: 0 0 0 5px rgba(15, 118, 110, .22), 0 3px 10px rgba(0, 0, 0, .3); }
 .alternar-visao { background: var(--degrade-h); color: #FFFFFF; }
 .legenda-rotas { border-color: transparent; box-shadow: var(--sombra-2); }
@@ -566,4 +565,186 @@
 
 @media (max-width: 899px) {
   .painel__rolagem { background-image: none; }
+}
+
+/* ================================================================== tela nova: vontades, atalhos, "Quero ir" e recados */
+/* No computador, tudo abaixo do menu rola junto: título, busca, botões e lista. */
+.painel__corpo { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; scroll-padding-block: 12px; }
+.painel__corpo .lista { flex: none; overflow: visible; }
+
+.controles { display: grid; gap: 10px; padding: 14px 16px 2px; }
+.acoes { display: grid; grid-template-columns: 1.35fr 1.2fr 1fr; gap: 8px; }
+.acao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .4em;
+  min-height: 46px;
+  padding: 0 .5em;
+  border: 1.5px solid var(--linha);
+  border-radius: 14px;
+  background: var(--superficie);
+  color: var(--tinta);
+  font-size: .84rem;
+  font-weight: 700;
+  line-height: 1.1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform .15s ease, border-color .15s ease, background-color .15s ease, box-shadow .15s ease;
+}
+.acao .emoji { font-size: 1.05rem; }
+.acao:hover { border-color: var(--marca); box-shadow: var(--sombra-1); transform: translateY(-1px); }
+.acao:active { transform: scale(.97); }
+.acao[aria-pressed="true"] { border-color: var(--marca); background: var(--marca); color: var(--sobre-marca); }
+.acao--quero[aria-pressed="true"] { border-color: #BE123C; background: #BE123C; color: #FFFFFF; }
+.acao__n {
+  min-width: 1.6em;
+  padding: .1em .45em;
+  border-radius: 999px;
+  background: var(--superficie-2);
+  color: var(--tinta);
+  font-size: .78rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.acao--quero[aria-pressed="true"] .acao__n { background: #FFFFFF; color: #9F1239; }
+
+.filtros { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 0; }
+.chip--vontade {
+  position: relative;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  min-height: 68px;
+  padding: 10px 4px 8px;
+  border-radius: 16px;
+  font-size: .86rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform .15s ease, background-color .15s ease, border-color .15s ease, color .15s ease, box-shadow .15s ease;
+}
+.chip--vontade .emoji { font-size: 1.5rem; transition: transform .2s cubic-bezier(.3, 1.6, .5, 1); }
+.chip--vontade:hover { box-shadow: var(--sombra-1); transform: translateY(-2px); }
+.chip--vontade:hover .emoji { transform: scale(1.18) rotate(-6deg); }
+.chip--vontade .chip__n { position: absolute; top: 5px; right: 8px; font-size: .7rem; font-weight: 700; opacity: .8; }
+
+.atalhos { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 4px; scrollbar-width: none; }
+.atalhos::-webkit-scrollbar { display: none; }
+.atalho {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: .4em;
+  min-height: 36px;
+  padding: 0 .85em 0 .7em;
+  border: 1.5px dashed var(--linha-forte);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--tinta);
+  font-size: .86rem;
+  font-weight: 650;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color .15s ease, border-color .15s ease;
+}
+.atalho:hover { border-style: solid; border-color: var(--tinta-suave); background: var(--superficie); }
+.atalho[aria-pressed="true"] { border-style: solid; border-color: var(--tinta); background: var(--tinta); color: var(--fundo); }
+
+.roteiro, .dica {
+  display: grid;
+  gap: 10px;
+  margin: 12px 16px 0;
+  padding: 12px 14px;
+  border-radius: 16px;
+  font-size: .93rem;
+  line-height: 1.45;
+}
+.roteiro { background: color-mix(in srgb, #E11D48 11%, var(--superficie)); border: 1.5px solid color-mix(in srgb, #E11D48 35%, var(--superficie)); }
+.roteiro__texto { margin: 0; font-weight: 600; }
+.roteiro__acoes { display: flex; flex-wrap: wrap; gap: 8px; }
+.roteiro[data-vazio="true"] .roteiro__acoes { display: none; }
+.dica { grid-template-columns: auto 1fr; align-items: start; background: color-mix(in srgb, #1D4ED8 9%, var(--superficie)); border: 1.5px solid color-mix(in srgb, #1D4ED8 28%, var(--superficie)); }
+.dica .emoji { font-size: 1.4rem; }
+.dica p { margin: 0; }
+.dica a { color: var(--tinta); font-weight: 700; }
+.roteiro[hidden], .dica[hidden] { display: none; }
+
+.torrada {
+  position: absolute;
+  left: 50%;
+  top: 72px;
+  z-index: 6;
+  translate: -50% 0;
+  max-width: min(92%, 440px);
+  margin: 0;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: var(--tinta);
+  color: var(--fundo);
+  font-size: .94rem;
+  font-weight: 650;
+  line-height: 1.3;
+  text-align: center;
+  box-shadow: var(--sombra-2);
+  pointer-events: none;
+  animation: chegar .28s cubic-bezier(.3, 1.4, .5, 1);
+}
+.torrada[hidden] { display: none; }
+@keyframes chegar { from { opacity: 0; translate: -50% -10px; } to { opacity: 1; translate: -50% 0; } }
+
+/* Lugar que está na lista "Quero ir": pontinho vermelho no marcador. */
+.pino[data-na-lista]::after {
+  content: "";
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  width: 13px;
+  height: 13px;
+  border: 2px solid #FFFFFF;
+  border-radius: 50%;
+  background: #E11D48;
+}
+.pino[aria-current="true"] { animation: quicar .5s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes quicar { 0% { transform: scale(.8); } 55% { transform: scale(1.45); } 100% { transform: scale(1.3); } }
+
+.balao .quero--balao { top: 8px; right: 48px; width: 34px; height: 34px; background: rgba(255, 255, 255, .94); color: #3B4A45; box-shadow: 0 1px 4px rgba(0, 0, 0, .25); }
+.balao .quero--balao:hover { background: #FFFFFF; color: #BE123C; }
+.balao .quero--balao[aria-pressed="true"] { color: #E11D48; }
+.balao__tipo { padding-right: 76px; }
+.balao__foto + .balao__corpo .balao__tipo { padding-right: 0; }
+
+.painel__corpo { background-image: var(--aurora); background-repeat: no-repeat; background-size: 100% 520px; }
+
+@media (max-width: 899px) {
+  /* No celular, os blocos do painel flutuam sobre o mapa, como antes. */
+  .painel__corpo { display: contents; }
+  .painel__corpo > * { pointer-events: auto; }
+  .controles { display: flex; gap: 7px; padding: 9px 12px 6px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .controles::-webkit-scrollbar { display: none; }
+  .acoes, .filtros { display: contents; }
+  .atalhos { display: none; }
+  .acao { flex: none; min-width: 42px; min-height: 38px; padding: 0 .7em; border-radius: 999px; border-color: var(--linha); box-shadow: var(--sombra-1); white-space: nowrap; }
+  /* Sobre o mapa, os três atalhos mostram só o desenho (o nome continua valendo para leitores de tela). */
+  .app[data-visao="mapa"] .acao__texto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .chip--vontade { flex: none; flex-direction: row; gap: .4em; min-height: 38px; padding: .3em .9em .3em .7em; border-radius: 999px; }
+  .chip--vontade .emoji { font-size: 1.1rem; }
+  .chip--vontade .chip__n { position: static; font-size: .8rem; font-weight: 500; }
+  .chip--vontade:hover { transform: none; }
+  .roteiro, .dica { margin: 2px 12px 0; box-shadow: var(--sombra-2); }
+  .roteiro { background: color-mix(in srgb, #E11D48 9%, var(--superficie)); }
+  .dica { background: color-mix(in srgb, #1D4ED8 8%, var(--superficie)); }
+  .torrada { top: auto; bottom: 212px; }
+  /* Com o roteiro ou a dica abertos, os controles do mapa descem para não ficar por baixo. */
+  .app:has(.roteiro:not([hidden])) .mapa .maplibregl-ctrl-top-right,
+  .app:has(.dica:not([hidden])) .mapa .maplibregl-ctrl-top-right { top: calc(250px + env(safe-area-inset-top, 0px)); }
+
+  /* Na visão em lista, os botões quebram linha e as buscas rápidas aparecem. */
+  .app[data-visao="lista"] .controles { flex-wrap: wrap; overflow: visible; }
+  .app[data-visao="lista"] .atalhos { display: flex; flex: 1 0 100%; }
+  .app[data-visao="lista"] .acao, .app[data-visao="lista"] .roteiro, .app[data-visao="lista"] .dica { box-shadow: none; }
+  .app[data-visao="lista"] .torrada { position: fixed; bottom: calc(var(--altura-abas) + 72px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .torrada, .pino[aria-current="true"] { animation: none; }
+  .chip--vontade:hover, .chip--vontade:hover .emoji, .acao:hover { transform: none; }
 }

@@ -122,6 +122,35 @@ Líder, Dambros, Padilha, Munari e outros); se quiser, entram na categoria "Apoi
 7. O Clube da Colina recebe não sócios? O que oferece?
 8. Supermercados devem entrar no guia?
 
+### Quarto levantamento (09/12/2026): pádel, festas, sítios e temporada
+
+Entraram: Los Compadres Padel e Camping, Golden Padel (Ouro), SER BRF, Cabana Toca da Raposa e um
+apartamento por temporada. Oito lugares que já estavam no guia passaram a aparecer também em "Festas e
+eventos", cada um com a fonte que sustenta isso. Ficaram de fora:
+
+| Lugar | Motivo |
+| --- | --- |
+| Drink's Night Shows (GE Eventos e Show Ltda) | Empresa **baixada** na Receita Federal em 11/2025 |
+| Juju Festas e Universitarius Music Hall | Só aparecem em um diretório que não abriu; endereços sem conferência |
+| Kata-Vento Park & Eventos (Recanto dos Pássaros) | Registro único na base aberta, com confiança 0,67 |
+| Pousada Recanto Escoteiro ("Scout Corner") | Anúncio no Airbnb; não se confirmou se fica em Capinzal |
+| Cabana Brisa dos Lagos | Aparece em listas de Piratuba e Machadinho; não se confirmou Capinzal |
+| Organizadores de eventos sem espaço próprio (C.R Eventos e outros) | Prestam serviço, não são um lugar para visitar |
+| Arena FG Futebol Society (Ouro) | Registro único, com confiança 0,40 |
+| Academias e estúdios | Fora do pedido; a base aberta tem os dados se forem desejados |
+
+**Sítios e chácaras para alugar:** não encontramos nenhum com fonte aberta além do Recanto Caxambu
+(que tem bufê e organização de festas entre as atividades registradas). Os anúncios de temporada mudam
+muito: o guia aponta para a busca do Airbnb e do Booking e lista só o que foi possível conferir.
+
+Perguntas para quem conhece a cidade:
+
+1. Onde fica exatamente o Los Compadres Padel (o guia marca o distrito de Barra do Leão)? Há outra
+   quadra de pádel ou de beach tennis dentro de Capinzal?
+2. Quantas quadras tem o Golden Padel, em Ouro?
+3. Quais sítios, chácaras e salões são alugados para festas? Com o nome e um telefone, dá para cadastrar.
+4. O Kata-Vento Park & Eventos é aberto ao público?
+
 ## 3. Páginas oficiais a reabrir no navegador
 
 Os sites da Prefeitura e do Portal Municipal de Turismo recusam leitura automática. Vale conferir à mão

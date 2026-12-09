@@ -2,6 +2,10 @@
   "id": "recanto-caxambu",
   "nome": "Recanto Caxambu",
   "categoria": "natureza",
+  "tambem": [
+    "sabores",
+    "festas"
+  ],
   "tipo": "Pesque-pague e restaurante",
   "destaque": 2,
   "resumo": "Pesque-pague com restaurante na comunidade de Empresa Velha, no interior de Capinzal.",

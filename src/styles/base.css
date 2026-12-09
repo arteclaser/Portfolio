@@ -130,6 +130,8 @@
 .cat-sabores { --cat: #C2410C; --cat-fundo: #FFEDD5; --cat-forte: #C2410C; }
 .cat-hospedagem { --cat: #1D4ED8; --cat-fundo: #DBEAFE; --cat-forte: #1D4ED8; }
 .cat-apoio { --cat: #0E7490; --cat-fundo: #CFFAFE; --cat-forte: #0E7490; }
+.cat-esporte { --cat: #4D7C0F; --cat-fundo: #ECFCCB; --cat-forte: #4D7C0F; }
+.cat-festas { --cat: #A21CAF; --cat-fundo: #FAE8FF; --cat-forte: #A21CAF; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-tema="claro"]) .cat-historia { --cat: #FDA4AF; --cat-fundo: #4A1220; --cat-forte: #BE123C; }
   :root:not([data-tema="claro"]) .cat-fe { --cat: #C4B5FD; --cat-fundo: #2E1F5E; --cat-forte: #7C3AED; }
@@ -137,6 +139,8 @@
   :root:not([data-tema="claro"]) .cat-sabores { --cat: #FDBA74; --cat-fundo: #45200C; --cat-forte: #C2410C; }
   :root:not([data-tema="claro"]) .cat-hospedagem { --cat: #93C5FD; --cat-fundo: #172B5C; --cat-forte: #1D4ED8; }
   :root:not([data-tema="claro"]) .cat-apoio { --cat: #67E8F9; --cat-fundo: #0F3540; --cat-forte: #0E7490; }
+  :root:not([data-tema="claro"]) .cat-esporte { --cat: #BEF264; --cat-fundo: #24360C; --cat-forte: #4D7C0F; }
+  :root:not([data-tema="claro"]) .cat-festas { --cat: #F0ABFC; --cat-fundo: #45104C; --cat-forte: #A21CAF; }
 }
 :root[data-tema="escuro"] .cat-historia { --cat: #FDA4AF; --cat-fundo: #4A1220; --cat-forte: #BE123C; }
 :root[data-tema="escuro"] .cat-fe { --cat: #C4B5FD; --cat-fundo: #2E1F5E; --cat-forte: #7C3AED; }
@@ -144,6 +148,8 @@
 :root[data-tema="escuro"] .cat-sabores { --cat: #FDBA74; --cat-fundo: #45200C; --cat-forte: #C2410C; }
 :root[data-tema="escuro"] .cat-hospedagem { --cat: #93C5FD; --cat-fundo: #172B5C; --cat-forte: #1D4ED8; }
 :root[data-tema="escuro"] .cat-apoio { --cat: #67E8F9; --cat-fundo: #0F3540; --cat-forte: #0E7490; }
+:root[data-tema="escuro"] .cat-esporte { --cat: #BEF264; --cat-fundo: #24360C; --cat-forte: #4D7C0F; }
+:root[data-tema="escuro"] .cat-festas { --cat: #F0ABFC; --cat-fundo: #45104C; --cat-forte: #A21CAF; }
 
 *, *::before, *::after { box-sizing: border-box; }
 html {
@@ -607,3 +613,36 @@ hr { border: 0; border-top: 1px solid var(--linha); margin: 2rem 0; }
 @media (max-width: 899px) {
   .abas a[aria-current="page"] .abas__icone { background: var(--degrade-h); color: #FFFFFF; }
 }
+
+/* ================================================================== "Quero ir" (coração nos cartões) */
+.emoji { font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; font-style: normal; font-weight: 400; line-height: 1; }
+.quero {
+  --coracao: #E11D48;
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--tinta-suave);
+  cursor: pointer;
+  transition: transform .15s ease, color .15s ease, background-color .15s ease;
+}
+.quero:hover { background: color-mix(in srgb, var(--coracao) 14%, transparent); color: var(--coracao); transform: scale(1.1); }
+.quero[aria-pressed="true"] { color: var(--coracao); }
+.quero[aria-pressed="true"] svg { fill: currentColor; animation: pulo .38s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes pulo { 0% { transform: scale(.6); } 60% { transform: scale(1.25); } 100% { transform: scale(1); } }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="claro"]) .quero { --coracao: #FB7185; } }
+:root[data-tema="escuro"] .quero { --coracao: #FB7185; }
+.cartao__tipo { padding-right: 30px; }
+.botao--quero[aria-pressed="true"] { border-color: #E11D48; color: #BE123C; }
+.botao--quero[aria-pressed="true"] svg { fill: #E11D48; color: #E11D48; }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="claro"]) .botao--quero[aria-pressed="true"] { color: #FDA4AF; border-color: #FB7185; } }
+:root[data-tema="escuro"] .botao--quero[aria-pressed="true"] { color: #FDA4AF; border-color: #FB7185; }
+@media (prefers-reduced-motion: reduce) { .quero[aria-pressed="true"] svg { animation: none; } }

@@ -8,7 +8,9 @@ const raiz = new URL('../', import.meta.url);
 const ler = (caminho) => JSON.parse(readFileSync(new URL(caminho, raiz), 'utf8'));
 const listar = (pasta) => readdirSync(new URL(pasta, raiz)).filter((f) => f.endsWith('.json'));
 
-const CATEGORIAS = ['historia', 'fe', 'natureza', 'sabores', 'hospedagem', 'apoio'];
+const CATEGORIAS = ['sabores', 'natureza', 'esporte', 'festas', 'hospedagem', 'historia', 'fe', 'apoio'];
+// Municípios vizinhos aceitos para lugares fora do limite de Capinzal (sempre declarados na ficha).
+const VIZINHOS = /Ouro|Campos Novos/;
 const TIPOS_DE_FONTE = ['oficial', 'imprensa', 'enciclopedia', 'mapa', 'proprio', 'plataforma', 'base', 'acervo', 'outro'];
 const AREA_DETALHADA = [-51.8, -27.57, -51.46, -27.27]; // onde o mapa tem o detalhe das ruas
 const DATA = /^\d{4}-\d{2}-\d{2}$/;
@@ -60,6 +62,7 @@ for (const arquivo of listar('src/data/lugares/')) {
     if (typeof l[campo] !== 'string' || !l[campo].trim()) erro(onde, `falta o campo "${campo}"`);
   }
   if (!CATEGORIAS.includes(l.categoria)) erro(onde, `categoria inválida: ${l.categoria}`);
+  for (const outra of l.tambem ?? []) if (!CATEGORIAS.includes(outra) || outra === l.categoria) erro(onde, `categoria secundária inválida: ${outra}`);
   if (![1, 2, 3].includes(l.destaque)) erro(onde, 'destaque deve ser 1, 2 ou 3');
   if (!Array.isArray(l.descricao) || !l.descricao.length || l.descricao.some((p) => typeof p !== 'string' || p.trim().length < 20)) erro(onde, 'descricao precisa de pelo menos um parágrafo');
   if ((l.resumo ?? '').length > 200) erro(onde, `resumo com ${l.resumo.length} caracteres (máximo: 200)`);
@@ -73,7 +76,7 @@ for (const arquivo of listar('src/data/lugares/')) {
     const [oeste, sul, leste, norte] = AREA_DETALHADA;
     if (c[0] < oeste || c[0] > leste || c[1] < sul || c[1] > norte) erro(onde, 'posição fora da área detalhada do mapa (longitude e latitude trocadas?)');
     const fora = !emCapinzal(c);
-    if (fora && !/Ouro/.test(l.municipio ?? '')) erro(onde, 'a posição cai fora do limite de Capinzal, mas o município não foi declarado como outro');
+    if (fora && !VIZINHOS.test(l.municipio ?? '')) erro(onde, 'a posição cai fora do limite de Capinzal, mas o município não foi declarado como outro');
     if (!fora && !/Capinzal/.test(l.municipio ?? '')) erro(onde, `a posição cai dentro de Capinzal, mas o município declarado é "${l.municipio}"`);
   }
 

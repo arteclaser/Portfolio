@@ -7,6 +7,9 @@
     "Parque Cultural Domingos Pellizzaro"
   ],
   "categoria": "natureza",
+  "tambem": [
+    "festas"
+  ],
   "tipo": "Parque de eventos",
   "destaque": 2,
   "resumo": "Parque de eventos no interior, palco de rodeios, da Festa do Agricultor e de provas esportivas.",

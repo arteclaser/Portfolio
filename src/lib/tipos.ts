@@ -37,6 +37,8 @@ export interface Lugar {
   /** Outros nomes pelos quais o lugar é conhecido (entram na busca). */
   outrosNomes?: string[];
   categoria: CategoriaId;
+  /** Outras categorias em que o lugar também aparece nos filtros (ex.: restaurante que recebe festas). */
+  tambem?: CategoriaId[];
   /** Rótulo curto do tipo de lugar: "Igreja matriz", "Ponte pênsil", "Museu"... */
   tipo: string;
   /** Uma frase. Aparece nos cartões, na busca e no compartilhamento. */

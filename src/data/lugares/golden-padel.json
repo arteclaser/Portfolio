@@ -1,0 +1,42 @@
+{
+  "id": "golden-padel",
+  "nome": "Golden Padel",
+  "categoria": "esporte",
+  "tipo": "Arena de pádel",
+  "destaque": 2,
+  "resumo": "Arena de pádel em Ouro, cidade vizinha, a cerca de 2 km do centro de Capinzal.",
+  "descricao": [
+    "Arena de pádel no bairro Parque Jardim Ouro, em Ouro, do outro lado do Rio do Peixe. A plataforma de torneios ELOnet a lista como “Golden Padel, Ouro, SC”.",
+    "Na Receita Federal, a Golden Padel Ltda está ativa desde 9 de abril de 2025, com atividade principal de gestão de instalações de esportes; entre as secundárias estão lanchonete e venda de artigos esportivos.",
+    "O telefone é o do cadastro da Receita Federal, escrito aqui com o nono dígito dos celulares. Não encontramos em fonte aberta o número de quadras nem os horários."
+  ],
+  "municipio": "Ouro",
+  "localidade": "Parque Jardim Ouro",
+  "endereco": "Rua Sete de Abril, 236 – Parque Jardim Ouro, Ouro",
+  "coordenadas": [
+    -51.59654,
+    -27.32957
+  ],
+  "precisao": "aproximada",
+  "origemCoordenadas": "Posição aproximada: a rua foi localizada, o número do imóvel não.",
+  "contato": {
+    "telefone": "(49) 98814-8844"
+  },
+  "situacao": "confirmado",
+  "evidencia": "empresa ativa na Receita Federal, aberta em abril de 2025",
+  "fontes": [
+    {
+      "titulo": "Receita Federal – Cadastro Nacional da Pessoa Jurídica, CNPJ 60.317.441/0001-43 (consulta pela BrasilAPI)",
+      "url": "https://brasilapi.com.br/api/cnpj/v1/60317441000143",
+      "tipo": "oficial",
+      "acesso": "2026-12-09"
+    },
+    {
+      "titulo": "ELOnet – arenas parceiras (plataforma de torneios, com sede em Capinzal)",
+      "url": "https://elonet.club/",
+      "tipo": "plataforma",
+      "acesso": "2026-12-09"
+    }
+  ],
+  "conferidoEm": "2026-12-09"
+}

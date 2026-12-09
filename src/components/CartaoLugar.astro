@@ -29,6 +29,7 @@ const dados = paraMapa
       'data-lon': lugar.coordenadas[0],
       'data-lat': lugar.coordenadas[1],
       'data-categoria': lugar.categoria,
+      'data-categorias': [lugar.categoria, ...(lugar.tambem ?? [])].join(' '),
       'data-icone': categoria.icone,
       'data-destaque': lugar.destaque,
       'data-nome': lugar.nome,
@@ -40,7 +41,9 @@ const dados = paraMapa
       'data-url': urlLugar(lugar.id),
       'data-como-chegar': linkGoogleMaps(lugar),
       'data-foto': media?.src,
-      'data-busca': [lugar.nome, lugar.nomeCurto, lugar.tipo, categoria.nome, lugar.localidade, lugar.municipio, lugar.endereco].filter(Boolean).join(' '),
+      'data-busca': [lugar.nome, lugar.nomeCurto, ...(lugar.outrosNomes ?? []), lugar.tipo, categoria.nome, ...(lugar.tambem ?? []).map((id) => categoriaPorId[id].nome), lugar.localidade, lugar.municipio, lugar.endereco]
+        .filter(Boolean)
+        .join(' '),
     }
   : { 'data-lugar': lugar.id };
 ---
@@ -70,5 +73,8 @@ const dados = paraMapa
         <span data-distancia hidden></span>
       </p>
     </div>
+    <button type="button" class="quero" data-quero={lugar.id} aria-pressed="false" aria-label={`Quero ir: ${lugar.nome}`} title="Quero ir">
+      <Icone nome="heart" tamanho={18} />
+    </button>
   </article>
 </li>

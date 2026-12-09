@@ -2,11 +2,15 @@
   "id": "labarra-gastrobar",
   "nome": "Labarra Gastrobar",
   "categoria": "sabores",
+  "tambem": [
+    "festas"
+  ],
   "tipo": "Gastrobar",
   "destaque": 2,
   "resumo": "Gastrobar com refeições e bebidas à noite, que também recebe eventos.",
   "descricao": [
-    "Gastrobar que serve refeições e bebidas à noite e recebe eventos. Em novembro de 2025, sediou a eleição da diretoria da associação empresarial (ACIRP)."
+    "Gastrobar que serve refeições e bebidas à noite e recebe eventos. Em novembro de 2025, sediou a eleição da diretoria da associação empresarial (ACIRP).",
+    "No mesmo endereço funciona a Labarra Centro de Eventos e Recreações Ltda, empresa ativa na Receita Federal desde 2004, com atividade principal de casa de festas e eventos e serviço de bufê entre as secundárias."
   ],
   "municipio": "Capinzal",
   "endereco": "Rua Aníbal Ferro, 360",
@@ -47,6 +51,12 @@
       "url": "https://www.acirp.org.br/associados.php?pagina=5",
       "tipo": "plataforma",
       "acesso": "2026-11-19"
+    },
+    {
+      "titulo": "Receita Federal – Cadastro Nacional da Pessoa Jurídica, CNPJ 06.867.210/0001-68 (consulta pela BrasilAPI)",
+      "url": "https://brasilapi.com.br/api/cnpj/v1/06867210000168",
+      "tipo": "oficial",
+      "acesso": "2026-12-09"
     }
   ],
   "conferidoEm": "2026-11-19"

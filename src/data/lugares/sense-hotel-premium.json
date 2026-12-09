@@ -6,12 +6,16 @@
     "Hotel Baiolim (nome anterior)"
   ],
   "categoria": "hospedagem",
+  "tambem": [
+    "festas"
+  ],
   "tipo": "Hotel",
   "destaque": 2,
   "resumo": "Hotel no centro de Capinzal, divulgado com mais de um nome.",
   "descricao": [
     "Hotel na Rua Luiz Dorini, no centro. O site próprio informa 54 acomodações, café da manhã em buffet, garagem coberta, sala de eventos e restaurante.",
-    "O mesmo endereço aparece com três nomes: Hotel Baiolim (inauguração noticiada em 2017), SH Hotel (site próprio) e Sense Hotel Premium (plataformas de reserva). Confirme o nome em uso ao reservar."
+    "O mesmo endereço aparece com três nomes: Hotel Baiolim (inauguração noticiada em 2017), SH Hotel (site próprio) e Sense Hotel Premium (plataformas de reserva). Confirme o nome em uso ao reservar.",
+    "O site do hotel informa sala de eventos equipada, com serviço de coffee break, para eventos sociais e empresariais."
   ],
   "municipio": "Capinzal",
   "localidade": "Centro",

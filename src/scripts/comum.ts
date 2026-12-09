@@ -1,4 +1,5 @@
-// Comportamentos presentes em todas as páginas: tema claro/escuro e instalação do modo sem internet.
+// Comportamentos presentes em todas as páginas: tema claro/escuro, lista “Quero ir” e modo sem internet.
+import './quero';
 
 function temaAtual(): 'claro' | 'escuro' {
   const escolhido = document.documentElement.dataset.tema;

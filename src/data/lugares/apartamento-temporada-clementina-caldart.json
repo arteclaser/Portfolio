@@ -1,0 +1,45 @@
+{
+  "id": "apartamento-temporada-clementina-caldart",
+  "nome": "Apartamento por temporada (Rua Clementina Caldart)",
+  "nomeCurto": "Apartamento por temporada",
+  "outrosNomes": [
+    "Apartamento Privativo e Aconchegante em Capinzal"
+  ],
+  "categoria": "hospedagem",
+  "tipo": "Apartamento por temporada",
+  "destaque": 1,
+  "resumo": "Apartamento térreo para 2 pessoas, perto do centro, alugado por temporada pelo Airbnb.",
+  "descricao": [
+    "Apartamento térreo para duas pessoas, anunciado no Airbnb como “Apartamento Privativo e Aconchegante em Capinzal”, próximo do centro.",
+    "Um site de reservas traz o endereço na Rua Clementina Caldart, a 1,3 km do Museu Histórico Municipal. Por ser um imóvel particular, o guia marca só a rua."
+  ],
+  "municipio": "Capinzal",
+  "endereco": "Rua Clementina Caldart",
+  "coordenadas": [
+    -51.60279,
+    -27.34365
+  ],
+  "precisao": "aproximada",
+  "origemCoordenadas": "Posição aproximada: meio da rua informada, sem o número do imóvel.",
+  "contato": {
+    "site": "https://www.airbnb.com.br/rooms/1725466238961868835"
+  },
+  "situacao": "confirmado",
+  "evidencia": "anúncio ativo no Airbnb em dezembro de 2026",
+  "aviso": "Hospedagem só com reserva pela plataforma.",
+  "fontes": [
+    {
+      "titulo": "Airbnb – casas em Capinzal (anúncio “Apartamento Privativo e Aconchegante em Capinzal”)",
+      "url": "https://www.airbnb.com.br/capinzal-brazil/stays/houses",
+      "tipo": "plataforma",
+      "acesso": "2026-12-09"
+    },
+    {
+      "titulo": "Hotel Santa Catarina – hospedagens em Capinzal",
+      "url": "https://www.hotelsantacatarina.com/en/capinzal-hotels-272263/",
+      "tipo": "plataforma",
+      "acesso": "2026-12-09"
+    }
+  ],
+  "conferidoEm": "2026-12-09"
+}

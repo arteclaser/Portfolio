@@ -1,7 +1,10 @@
 {
   "id": "clube-da-colina",
   "nome": "Clube da Colina",
-  "categoria": "natureza",
+  "categoria": "esporte",
+  "tambem": [
+    "festas"
+  ],
   "tipo": "Clube social",
   "destaque": 1,
   "resumo": "Clube social de associados fundado em 1964, com sede e salão social no Acesso Cidade Alta.",
